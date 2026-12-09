@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pixel Play Snake — Holiday Edition</title>
+  <style>
+    :root {
+      --phone-body: #252b3b;
+      --phone-trim: #8c96ab;
+      --phone-dark: #161a24;
+      --lcd-bg: #9bbc0f;
+      --lcd-mid: #306230;
+      --lcd-dark: #0f380f;
+      --lcd-light: #8bac0f;
+      --btn-bg: #32394e;
+      --btn-active: #47516e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2230 0%, #0d1017 100%);
+      font-family: 'Courier New', Courier, monospace;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(145deg, #2d3448 0%, var(--phone-body) 55%, #1c212e 100%);
+      border-radius: 36px;
+      padding: 18px 18px 22px;
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.15),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+      border: 2px solid #3c455c;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .speaker-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speaker-grille {
+      width: 56px;
+      height: 6px;
+      border-radius: 999px;
+      background: #12151e;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--phone-trim);
+      text-transform: uppercase;
+    }
+
+    .screen-bezel {
+      background: #141821;
+      border-radius: 16px;
+      padding: 10px;
+      border: 2px solid #48526b;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      border-radius: 6px;
+      padding: 8px;
+      color: var(--lcd-dark);
+      box-shadow: inset 0 0 14px rgba(15, 56, 15, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lcd-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 2px solid var(--lcd-dark);
+      padding-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .bonus-bar-wrap {
+      height: 4px;
+      width: 100%;
+      background: var(--lcd-light);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .bonus-bar-wrap.active {
+      opacity: 1;
+    }
+
+    .bonus-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--lcd-dark);
+      transform-origin: left center;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--lcd-dark);
+      background: var(--lcd-bg);
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .lcd-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(155, 188, 15, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 8px;
+    }
+
+    .lcd-overlay.hidden {
+      display: none;
+    }
+
+    .overlay-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .overlay-sub {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .overlay-btn {
+      margin-top: 4px;
+      background: var(--lcd-dark);
+      color: var(--lcd-bg);
+      border: 2px solid var(--lcd-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .overlay-btn:active {
+      background: var(--lcd-mid);
+    }
+
+    .settings-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--btn-bg);
+      color: #dbe4f3;
+      border: 1px solid #4c5673;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.1s ease, transform 0.08s ease;
+    }
+
+    .pill-btn:hover {
+      background: #3d4660;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .dpad-area {
+      display: grid;
+      grid-template-columns: repeat(3, 62px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .dpad-btn {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #3c455e 0%, #2a3144 100%);
+      color: #e2e8f0;
+      border: 1px solid #566282;
+      box-shadow: 0 3px 0 #141821;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #141821;
+      background: var(--btn-active);
+    }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-center {
+      grid-column: 2;
+      grid-row: 2;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(180deg, #4b5778 0%, #333c54 100%);
+    }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 3; }
+
+    .hint-text {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone-shell">
+    <div class="speaker-row">
+      <div class="speaker-grille" aria-hidden="true"></div>
+      <div class="brand-label">PIXEL PLAY</div>
+    </div>
+
+    <section class="screen-bezel">
+      <div class="lcd-screen">
+        <div class="lcd-hud">
+          <span id="scoreText">SCORE: 0000</span>
+          <span id="highScoreText">HI: 0000</span>
+        </div>
+        <div id="bonusBarWrap" class="bonus-bar-wrap" aria-hidden="true">
+          <div id="bonusBarFill" class="bonus-bar-fill"></div>
+        </div>
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="gameCanvas"></canvas>
+          <div id="overlay" class="lcd-overlay">
+            <div id="overlayTitle" class="overlay-title">SNAKE II • XMAS</div>
+            <div id="overlaySub" class="overlay-sub">HAPPY HOLIDAYS &amp; 2027!<br>ARROWS, SWIPE, OR D-PAD</div>
+            <button id="overlayBtn" class="overlay-btn" type="button">START GAME</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="settings-bar">
+      <button id="modeBtn" class="pill-btn" type="button">WALLS: SOLID</button>
+      <button id="speedBtn" class="pill-btn" type="button">SPEED: NORM</button>
+      <button id="soundBtn" class="pill-btn" type="button">SOUND: ON</button>
+      <button id="themeBtn" class="pill-btn" type="button">THEME: XMAS</button>
+    </div>
+
+    <div class="dpad-area" role="group" aria-label="Directional Pad">
+      <button id="btnUp" class="dpad-btn dpad-up" type="button" aria-label="Up">▲</button>
+      <button id="btnLeft" class="dpad-btn dpad-left" type="button" aria-label="Left">◄</button>
+      <button id="btnCenter" class="dpad-btn dpad-center" type="button" aria-label="Pause or Start">START</button>
+      <button id="btnRight" class="dpad-btn dpad-right" type="button" aria-label="Right">►</button>
+      <button id="btnDown" class="dpad-btn dpad-down" type="button" aria-label="Down">▼</button>
+    </div>
+
+    <div class="hint-text">Arrows / WASD / Swipe • Space to Pause</div>
+  </main>
+
+  <script>
+    (function () {
+      const GRID_SIZE = 20;
+      const STORAGE_KEY = 'nokia_snake_high_score_v1';
+      const SPEEDS = [
+        { label: 'SLOW', baseMs: 240, minMs: 125 },
+        { label: 'NORM', baseMs: 185, minMs: 95 },
+        { label: 'FAST', baseMs: 135, minMs: 70 }
+      ];
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const scoreText = document.getElementById('scoreText');
+      const highScoreText = document.getElementById('highScoreText');
+      const bonusBarWrap = document.getElementById('bonusBarWrap');
+      const bonusBarFill = document.getElementById('bonusBarFill');
+      const overlay = document.getElementById('overlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlaySub = document.getElementById('overlaySub');
+      const overlayBtn = document.getElementById('overlayBtn');
+
+      const modeBtn = document.getElementById('modeBtn');
+      const speedBtn = document.getElementById('speedBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const btnCenter = document.getElementById('btnCenter');
+
+      let snake = [];
+      let dir = { x: 1, y: 0 };
+      let inputQueue = [];
+      let food = { x: 14, y: 10 };
+      let bonusFood = null;
+      let bonusTicksLeft = 0;
+      const BONUS_MAX_TICKS = 35;
+      let foodsEaten = 0;
+
+      let score = 0;
+      let highScore = loadHighScore();
+      let wrapWalls = false;
+      let speedIndex = 1;
+      let soundEnabled = true;
+      let holidayTheme = true;
+      let snowflakes = [];
+      let sparkles = [];
+
+      let status = 'IDLE'; // IDLE | PLAYING | PAUSED | GAMEOVER
+      let tickTimer = null;
+      let audioCtx = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      function loadHighScore() {
+        try {
+          const val = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+          return Number.isFinite(val) ? val : 0;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveHighScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtor) {
+            audioCtx = new AudioCtor();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, durationSec, type, delaySec) {
+        if (!soundEnabled) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const start = ac.currentTime + (delaySec || 0);
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + durationSec);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(start);
+        osc.stop(start + durationSec);
+      }
+
+      function playEatSound() {
+        playTone(660, 0.05, 'square', 0);
+        playTone(880, 0.07, 'square', 0.05);
+      }
+
+      function playBonusSound() {
+        playTone(523, 0.05, 'square', 0);
+        playTone(659, 0.05, 'square', 0.05);
+        playTone(1046, 0.1, 'square', 0.1);
+      }
+
+      function playGameOverSound() {
+        playTone(330, 0.12, 'square', 0);
+        playTone(262, 0.12, 'square', 0.12);
+        playTone(196, 0.24, 'square', 0.24);
+      }
+
+      // Retro 8-bit chiptune loop (C minor / arcade groove)
+      const BGM_LEAD = [
+        523.25, 0, 622.25, 587.33, 523.25, 0, 392.00, 0,
+        466.16, 0, 523.25, 587.33, 622.25, 0, 587.33, 0,
+        523.25, 0, 622.25, 698.46, 783.99, 0, 698.46, 622.25,
+        587.33, 0, 523.25, 466.16, 523.25, 0, 392.00, 0,
+        783.99, 0, 698.46, 622.25, 587.33, 0, 523.25, 0,
+        466.16, 0, 587.33, 622.25, 698.46, 0, 783.99, 0,
+        622.25, 0, 587.33, 523.25, 466.16, 0, 392.00, 0,
+        466.16, 0, 587.33, 0, 523.25, 0, 0, 0
+      ];
+      const BGM_BASS = [
+        130.81, 0, 130.81, 0, 155.56, 0, 196.00, 0,
+        116.54, 0, 116.54, 0, 155.56, 0, 146.83, 0,
+        130.81, 0, 130.81, 0, 174.61, 0, 196.00, 0,
+        146.83, 0, 116.54, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 155.56, 0, 196.00, 0,
+        116.54, 0, 174.61, 0, 155.56, 0, 196.00, 0,
+        155.56, 0, 146.83, 0, 116.54, 0, 196.00, 0,
+        116.54, 0, 196.00, 0, 130.81, 0, 130.81, 0
+      ];
+
+      // Festive 8-bit Holiday Medley: Jingle Bells -> We Wish You a Merry Christmas -> Deck the Halls
+      const XMAS_LEAD = [
+        // 0. Dashing Through the Snow (Jingle Bells Verse)
+        392.00, 0, 659.25, 0, 587.33, 0, 523.25, 0,
+        392.00, 0, 0, 0, 0, 0, 392.00, 392.00,
+        392.00, 0, 659.25, 0, 587.33, 0, 523.25, 0,
+        440.00, 0, 0, 0, 0, 0, 0, 0,
+        440.00, 0, 698.46, 0, 659.25, 0, 587.33, 0,
+        493.88, 0, 0, 0, 0, 0, 0, 0,
+        783.99, 0, 783.99, 0, 698.46, 0, 587.33, 0,
+        659.25, 0, 0, 0, 0, 0, 0, 0,
+        392.00, 0, 659.25, 0, 587.33, 0, 523.25, 0,
+        392.00, 0, 0, 0, 0, 0, 0, 0,
+        392.00, 0, 659.25, 0, 587.33, 0, 523.25, 0,
+        440.00, 0, 0, 0, 0, 0, 440.00, 0,
+        440.00, 0, 698.46, 0, 659.25, 0, 587.33, 0,
+        783.99, 0, 783.99, 0, 783.99, 0, 783.99, 0,
+        880.00, 0, 783.99, 0, 698.46, 0, 587.33, 0,
+        523.25, 0, 0, 0, 783.99, 0, 0, 0,
+        // 1. Jingle Bells (Full Chorus x2 with ending)
+        659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+        659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+        659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
+        659.25, 0, 0, 0, 0, 0, 0, 0,
+        698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
+        698.46, 0, 659.25, 0, 659.25, 0, 659.25, 0,
+        659.25, 0, 587.33, 0, 587.33, 0, 659.25, 0,
+        587.33, 0, 0, 0, 783.99, 0, 0, 0,
+        659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+        659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+        659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
+        659.25, 0, 0, 0, 0, 0, 0, 0,
+        698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
+        698.46, 0, 659.25, 0, 659.25, 0, 659.25, 0,
+        783.99, 0, 783.99, 0, 698.46, 0, 587.33, 0,
+        523.25, 0, 0, 0, 0, 0, 0, 0,
+        // 2. We Wish You a Merry Christmas (Extended with Good Tidings)
+        392.00, 0, 523.25, 0, 523.25, 587.33, 523.25, 493.88,
+        440.00, 0, 440.00, 0, 440.00, 0, 0, 0,
+        440.00, 0, 587.33, 0, 587.33, 659.25, 587.33, 523.25,
+        493.88, 0, 392.00, 0, 392.00, 0, 0, 0,
+        392.00, 0, 659.25, 0, 659.25, 698.46, 659.25, 587.33,
+        523.25, 0, 440.00, 0, 392.00, 392.00, 440.00, 0,
+        587.33, 0, 493.88, 0, 523.25, 0, 0, 0,
+        392.00, 0, 523.25, 0, 523.25, 0, 523.25, 0,
+        493.88, 0, 0, 0, 493.88, 0, 523.25, 0,
+        493.88, 0, 440.00, 0, 392.00, 0, 0, 0,
+        587.33, 0, 659.25, 0, 587.33, 0, 523.25, 0,
+        783.99, 0, 392.00, 0, 392.00, 392.00, 440.00, 0,
+        587.33, 0, 493.88, 0, 523.25, 0, 0, 0,
+        // 3. Deck the Halls (Extended with Bridge)
+        783.99, 0, 783.99, 698.46, 659.25, 0, 587.33, 0,
+        523.25, 0, 587.33, 0, 659.25, 0, 523.25, 0,
+        587.33, 659.25, 698.46, 587.33, 659.25, 0, 659.25, 587.33,
+        523.25, 0, 493.88, 0, 523.25, 0, 0, 0,
+        783.99, 0, 783.99, 698.46, 659.25, 0, 587.33, 0,
+        523.25, 0, 587.33, 0, 659.25, 0, 523.25, 0,
+        587.33, 659.25, 698.46, 587.33, 659.25, 0, 659.25, 587.33,
+        523.25, 0, 493.88, 0, 523.25, 0, 0, 0,
+        587.33, 0, 587.33, 659.25, 698.46, 0, 587.33, 0,
+        659.25, 0, 659.25, 698.46, 783.99, 0, 587.33, 0,
+        659.25, 698.46, 783.99, 0, 880.00, 783.99, 698.46, 0,
+        659.25, 0, 587.33, 0, 523.25, 0, 0, 0,
+        783.99, 0, 783.99, 698.46, 659.25, 0, 587.33, 0,
+        523.25, 0, 587.33, 0, 659.25, 0, 523.25, 0,
+        587.33, 659.25, 698.46, 587.33, 659.25, 0, 659.25, 587.33,
+        523.25, 0, 493.88, 0, 523.25, 0, 0, 0
+      ];
+      const XMAS_BASS = [
+        // 0. Dashing Through the Snow bass
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+        174.61, 0, 146.83, 0, 174.61, 0, 146.83, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 146.83, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 146.83, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+        174.61, 0, 146.83, 0, 174.61, 0, 146.83, 0,
+        196.00, 0, 130.81, 0, 196.00, 0, 130.81, 0,
+        174.61, 0, 196.00, 0, 146.83, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 0, 0,
+        // 1. Jingle Bells bass (x2)
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 146.83, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 130.81, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 146.83, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 0, 0,
+        // 2. We Wish You a Merry Christmas bass (Extended)
+        130.81, 0, 130.81, 0, 130.81, 0, 196.00, 0,
+        174.61, 0, 174.61, 0, 174.61, 0, 0, 0,
+        146.83, 0, 146.83, 0, 146.83, 0, 196.00, 0,
+        196.00, 0, 196.00, 0, 196.00, 0, 0, 0,
+        130.81, 0, 130.81, 0, 164.81, 0, 196.00, 0,
+        174.61, 0, 146.83, 0, 196.00, 0, 196.00, 0,
+        196.00, 0, 196.00, 0, 130.81, 0, 0, 0,
+        130.81, 0, 130.81, 0, 130.81, 0, 164.81, 0,
+        196.00, 0, 196.00, 0, 196.00, 0, 146.83, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 0, 0,
+        196.00, 0, 130.81, 0, 196.00, 0, 130.81, 0,
+        196.00, 0, 164.81, 0, 174.61, 0, 146.83, 0,
+        196.00, 0, 196.00, 0, 130.81, 0, 0, 0,
+        // 3. Deck the Halls bass (Extended)
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 164.81, 0,
+        174.61, 0, 146.83, 0, 130.81, 0, 174.61, 0,
+        196.00, 0, 196.00, 0, 130.81, 0, 0, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 164.81, 0,
+        174.61, 0, 146.83, 0, 130.81, 0, 174.61, 0,
+        196.00, 0, 196.00, 0, 130.81, 0, 0, 0,
+        196.00, 0, 146.83, 0, 196.00, 0, 146.83, 0,
+        130.81, 0, 164.81, 0, 196.00, 0, 146.83, 0,
+        130.81, 0, 196.00, 0, 174.61, 0, 146.83, 0,
+        196.00, 0, 146.83, 0, 130.81, 0, 0, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 164.81, 0,
+        174.61, 0, 146.83, 0, 130.81, 0, 174.61, 0,
+        196.00, 0, 196.00, 0, 130.81, 0, 0, 0
+      ];
+
+      function playBgmNote(freq, durationSec, type, volume) {
+        if (!soundEnabled || !freq) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + durationSec);
+      }
+
+      function startBgm() {
+        stopBgm();
+        if (!soundEnabled || status !== 'PLAYING') return;
+        ensureAudio();
+        bgmTimer = setInterval(function () {
+          if (!soundEnabled || status !== 'PLAYING') {
+            stopBgm();
+            return;
+          }
+          const leadArr = holidayTheme ? XMAS_LEAD : BGM_LEAD;
+          const bassArr = holidayTheme ? XMAS_BASS : BGM_BASS;
+          const idx = bgmStep % leadArr.length;
+          playBgmNote(leadArr[idx], 0.105, 'square', 0.11);
+          playBgmNote(bassArr[idx], 0.125, 'triangle', 0.15);
+          bgmStep += 1;
+        }, 125);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function formatScore(n) {
+        return String(n).padStart(4, '0');
+      }
+
+      function updateHud() {
+        scoreText.textContent = 'SCORE: ' + formatScore(score);
+        highScoreText.textContent = 'HI: ' + formatScore(highScore);
+        if (bonusFood && bonusTicksLeft > 0) {
+          bonusBarWrap.classList.add('active');
+          bonusBarFill.style.transform = 'scaleX(' + (bonusTicksLeft / BONUS_MAX_TICKS) + ')';
+        } else {
+          bonusBarWrap.classList.remove('active');
+          bonusBarFill.style.transform = 'scaleX(0)';
+        }
+      }
+
+      function initGameState() {
+        snake = [
+          { x: 10, y: 10 },
+          { x: 9, y: 10 },
+          { x: 8, y: 10 }
+        ];
+        dir = { x: 1, y: 0 };
+        inputQueue = [];
+        score = 0;
+        foodsEaten = 0;
+        bonusFood = null;
+        bonusTicksLeft = 0;
+        food = spawnPoint();
+        sparkles = [];
+        if (snowflakes.length === 0) {
+          for (let i = 0; i < 18; i++) {
+            snowflakes.push({
+              x: Math.random() * GRID_SIZE,
+              y: Math.random() * GRID_SIZE,
+              speed: 0.12 + Math.random() * 0.16
+            });
+          }
+        }
+        updateHud();
+      }
+
+      function spawnSparkles(gx, gy) {
+        if (!holidayTheme) return;
+        const dirs = [
+          { dx: -0.45, dy: -0.45 }, { dx: 0.45, dy: -0.45 },
+          { dx: -0.45, dy: 0.45 }, { dx: 0.45, dy: 0.45 },
+          { dx: 0, dy: -0.6 }, { dx: 0, dy: 0.6 },
+          { dx: -0.6, dy: 0 }, { dx: 0.6, dy: 0 }
+        ];
+        dirs.forEach(function (d) {
+          sparkles.push({ x: gx + 0.5, y: gy + 0.5, dx: d.dx, dy: d.dy, life: 6 });
+        });
+      }
+
+      function spawnPoint() {
+        const occupied = new Set(snake.map(function (p) { return p.x + ',' + p.y; }));
+        if (food) occupied.add(food.x + ',' + food.y);
+        if (bonusFood) occupied.add(bonusFood.x + ',' + bonusFood.y);
+
+        const free = [];
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            if (!occupied.has(x + ',' + y)) {
+              free.push({ x: x, y: y });
+            }
+          }
+        }
+        if (free.length === 0) return { x: 0, y: 0 };
+        return free[Math.floor(Math.random() * free.length)];
+      }
+
+      function getTickDelay() {
+        const cfg = SPEEDS[speedIndex];
+        return Math.max(cfg.minMs, cfg.baseMs - Math.floor(score / 30) * 4);
+      }
+
+      function scheduleNextTick() {
+        clearTimeout(tickTimer);
+        if (status !== 'PLAYING') return;
+        tickTimer = setTimeout(stepGame, getTickDelay());
+      }
+
+      function startGame() {
+        ensureAudio();
+        clearTimeout(tickTimer);
+        initGameState();
+        status = 'PLAYING';
+        overlay.classList.add('hidden');
+        btnCenter.textContent = 'PAUSE';
+        bgmStep = 0;
+        startBgm();
+        draw();
+        scheduleNextTick();
+      }
+
+      function togglePause() {
+        if (status === 'IDLE' || status === 'GAMEOVER') {
+          startGame();
+          return;
+        }
+        if (status === 'PLAYING') {
+          status = 'PAUSED';
+          clearTimeout(tickTimer);
+          stopBgm();
+          btnCenter.textContent = 'RESUME';
+          overlayTitle.textContent = 'PAUSED';
+          overlaySub.textContent = 'PRESS SPACE OR RESUME';
+          overlayBtn.textContent = 'RESUME';
+          overlay.classList.remove('hidden');
+        } else if (status === 'PAUSED') {
+          status = 'PLAYING';
+          btnCenter.textContent = 'PAUSE';
+          overlay.classList.add('hidden');
+          startBgm();
+          scheduleNextTick();
+        }
+      }
+
+      function triggerGameOver() {
+        status = 'GAMEOVER';
+        clearTimeout(tickTimer);
+        stopBgm();
+        playGameOverSound();
+        if (score > highScore) {
+          highScore = score;
+          saveHighScore(highScore);
+          updateHud();
+        }
+        btnCenter.textContent = 'RETRY';
+        overlayTitle.textContent = 'GAME OVER';
+        overlaySub.textContent = 'FINAL SCORE: ' + score;
+        overlayBtn.textContent = 'PLAY AGAIN';
+        overlay.classList.remove('hidden');
+        draw();
+      }
+
+      function queueDirection(nx, ny) {
+        if (status !== 'PLAYING') return;
+        const last = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : dir;
+        if ((nx === -last.x && ny === -last.y) || (nx === last.x && ny === last.y)) {
+          return;
+        }
+        if (inputQueue.length < 2) {
+          inputQueue.push({ x: nx, y: ny });
+        }
+      }
+
+      function stepGame() {
+        if (status !== 'PLAYING') return;
+
+        if (inputQueue.length > 0) {
+          dir = inputQueue.shift();
+        }
+
+        let nx = snake[0].x + dir.x;
+        let ny = snake[0].y + dir.y;
+
+        if (wrapWalls) {
+          nx = (nx + GRID_SIZE) % GRID_SIZE;
+          ny = (ny + GRID_SIZE) % GRID_SIZE;
+        } else if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) {
+          triggerGameOver();
+          return;
+        }
+
+        const ateRegular = nx === food.x && ny === food.y;
+        const ateBonus = bonusFood && nx === bonusFood.x && ny === bonusFood.y;
+        const bodyToCheck = (ateRegular || ateBonus) ? snake : snake.slice(0, -1);
+
+        const hitSelf = bodyToCheck.some(function (seg) {
+          return seg.x === nx && seg.y === ny;
+        });
+
+        if (hitSelf) {
+          triggerGameOver();
+          return;
+        }
+
+        snake.unshift({ x: nx, y: ny });
+
+        if (ateRegular) {
+          score += 10;
+          foodsEaten += 1;
+          playEatSound();
+          food = spawnPoint();
+          if (foodsEaten % 5 === 0 && !bonusFood) {
+            bonusFood = spawnPoint();
+            bonusTicksLeft = BONUS_MAX_TICKS;
+          }
+        } else if (ateBonus) {
+          score += 30;
+          spawnSparkles(nx, ny);
+          bonusFood = null;
+          bonusTicksLeft = 0;
+          playBonusSound();
+        } else {
+          snake.pop();
+        }
+
+        if (bonusFood) {
+          bonusTicksLeft -= 1;
+          if (bonusTicksLeft <= 0) {
+            bonusFood = null;
+            bonusTicksLeft = 0;
+          }
+        }
+
+        if (score > highScore) {
+          if (highScore > 0 && score - 10 <= highScore) {
+            spawnSparkles(nx, ny);
+          }
+          highScore = score;
+          saveHighScore(highScore);
+        }
+
+        if (holidayTheme) {
+          snowflakes.forEach(function (s) {
+            s.y += s.speed;
+            s.x += (Math.random() - 0.5) * 0.08;
+            if (s.y >= GRID_SIZE) {
+              s.y = 0;
+              s.x = Math.random() * GRID_SIZE;
+            }
+          });
+          sparkles = sparkles.filter(function (sp) {
+            sp.x += sp.dx;
+            sp.y += sp.dy;
+            sp.life -= 1;
+            return sp.life > 0;
+          });
+        }
+
+        updateHud();
+        draw();
+        scheduleNextTick();
+      }
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const size = Math.max(160, Math.floor(Math.min(rect.width, rect.height)));
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+
+      function draw() {
+        const size = canvasWrap.clientWidth || 240;
+        const cell = size / GRID_SIZE;
+
+        ctx.fillStyle = '#9bbc0f';
+        ctx.fillRect(0, 0, size, size);
+
+        // Subtle Nokia pixel grid
+        ctx.strokeStyle = 'rgba(15, 56, 15, 0.08)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < GRID_SIZE; i++) {
+          const pos = Math.floor(i * cell) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(pos, 0);
+          ctx.lineTo(pos, size);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, pos);
+          ctx.lineTo(size, pos);
+          ctx.stroke();
+        }
+
+        // Falling pixel snowflakes in Holiday theme
+        if (holidayTheme) {
+          ctx.fillStyle = 'rgba(15, 56, 15, 0.22)';
+          snowflakes.forEach(function (s) {
+            const px = Math.floor(s.x * cell);
+            const py = Math.floor(s.y * cell);
+            const sz = Math.max(2, Math.floor(cell * 0.18));
+            ctx.fillRect(px, py, sz, sz);
+          });
+        }
+
+        // Food (Gift box in Holiday theme, cross in Classic)
+        if (food) {
+          const fx = food.x * cell;
+          const fy = food.y * cell;
+          if (holidayTheme) {
+            ctx.fillStyle = '#0f380f';
+            ctx.fillRect(fx + 2, fy + cell * 0.28, cell - 4, cell * 0.62);
+            // Ribbon & bow
+            ctx.fillStyle = '#9bbc0f';
+            ctx.fillRect(fx + cell * 0.44, fy + cell * 0.28, cell * 0.12, cell * 0.62);
+            ctx.fillRect(fx + 2, fy + cell * 0.52, cell - 4, cell * 0.12);
+            ctx.fillStyle = '#0f380f';
+            ctx.fillRect(fx + cell * 0.25, fy + 1.5, cell * 0.2, cell * 0.15);
+            ctx.fillRect(fx + cell * 0.55, fy + 1.5, cell * 0.2, cell * 0.15);
+          } else {
+            const p = Math.max(2, cell * 0.28);
+            ctx.fillStyle = '#0f380f';
+            ctx.fillRect(fx + cell / 2 - p / 2, fy + 1.5, p, cell - 3);
+            ctx.fillRect(fx + 1.5, fy + cell / 2 - p / 2, cell - 3, p);
+          }
+        }
+
+        // Bonus item (Christmas Tree in Holiday theme, critter in Classic)
+        if (bonusFood) {
+          const bx = bonusFood.x * cell;
+          const by = bonusFood.y * cell;
+          if (holidayTheme) {
+            ctx.fillStyle = '#0f380f';
+            // Tree tiers + trunk
+            ctx.fillRect(bx + cell * 0.42, by + 1, cell * 0.16, cell * 0.18);
+            ctx.fillRect(bx + cell * 0.28, by + cell * 0.24, cell * 0.44, cell * 0.22);
+            ctx.fillRect(bx + cell * 0.14, by + cell * 0.48, cell * 0.72, cell * 0.26);
+            ctx.fillRect(bx + cell * 0.4, by + cell * 0.76, cell * 0.2, cell * 0.18);
+          } else {
+            ctx.fillStyle = '#0f380f';
+            ctx.fillRect(bx + 2, by + 2, cell - 4, cell - 4);
+            ctx.fillStyle = '#9bbc0f';
+            ctx.fillRect(bx + cell * 0.35, by + cell * 0.35, cell * 0.3, cell * 0.3);
+          }
+        }
+
+        // Snake body + Santa hat on head in Holiday theme
+        snake.forEach(function (seg, idx) {
+          const pad = idx === 0 ? 1 : 1.5;
+          ctx.fillStyle = idx === 0 ? '#0f380f' : '#306230';
+          ctx.fillRect(
+            seg.x * cell + pad,
+            seg.y * cell + pad,
+            cell - pad * 2,
+            cell - pad * 2
+          );
+          if (idx === 0 && holidayTheme) {
+            const hx = seg.x * cell;
+            const hy = seg.y * cell;
+            ctx.fillStyle = '#0f380f';
+            ctx.fillRect(hx + cell * 0.2, hy - cell * 0.18, cell * 0.6, cell * 0.22);
+            ctx.fillRect(hx + cell * 0.34, hy - cell * 0.36, cell * 0.32, cell * 0.2);
+            ctx.fillStyle = '#9bbc0f';
+            ctx.fillRect(hx + cell * 0.15, hy - cell * 0.04, cell * 0.7, cell * 0.12);
+          }
+        });
+
+        // New Year / Bonus pixel firework sparkles
+        if (holidayTheme && sparkles.length > 0) {
+          ctx.fillStyle = '#0f380f';
+          sparkles.forEach(function (sp) {
+            ctx.fillRect(sp.x * cell - 1.5, sp.y * cell - 1.5, 3, 3);
+          });
+        }
+      }
+
+      // Keyboard controls
+      window.addEventListener('keydown', function (e) {
+        switch (e.key) {
+          case 'ArrowUp':
+          case 'w':
+          case 'W':
+            e.preventDefault();
+            queueDirection(0, -1);
+            break;
+          case 'ArrowDown':
+          case 's':
+          case 'S':
+            e.preventDefault();
+            queueDirection(0, 1);
+            break;
+          case 'ArrowLeft':
+          case 'a':
+          case 'A':
+            e.preventDefault();
+            queueDirection(-1, 0);
+            break;
+          case 'ArrowRight':
+          case 'd':
+          case 'D':
+            e.preventDefault();
+            queueDirection(1, 0);
+            break;
+          case ' ':
+          case 'p':
+          case 'P':
+            e.preventDefault();
+            togglePause();
+            break;
+          case 'Enter':
+            if (status === 'IDLE' || status === 'GAMEOVER') {
+              e.preventDefault();
+              startGame();
+            }
+            break;
+        }
+      });
+
+      // Touch swipe controls on board
+      let touchStartX = 0;
+      let touchStartY = 0;
+      canvasWrap.addEventListener('touchstart', function (e) {
+        if (e.touches.length > 0) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      canvasWrap.addEventListener('touchend', function (e) {
+        if (e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          queueDirection(dx > 0 ? 1 : -1, 0);
+        } else {
+          queueDirection(0, dy > 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      // D-pad buttons
+      document.getElementById('btnUp').addEventListener('click', function () {
+        ensureAudio();
+        queueDirection(0, -1);
+      });
+      document.getElementById('btnDown').addEventListener('click', function () {
+        ensureAudio();
+        queueDirection(0, 1);
+      });
+      document.getElementById('btnLeft').addEventListener('click', function () {
+        ensureAudio();
+        queueDirection(-1, 0);
+      });
+      document.getElementById('btnRight').addEventListener('click', function () {
+        ensureAudio();
+        queueDirection(1, 0);
+      });
+      btnCenter.addEventListener('click', togglePause);
+      overlayBtn.addEventListener('click', function () {
+        if (status === 'PAUSED') togglePause();
+        else startGame();
+      });
+
+      // Settings buttons
+      modeBtn.addEventListener('click', function () {
+        wrapWalls = !wrapWalls;
+        modeBtn.textContent = wrapWalls ? 'WALLS: WRAP' : 'WALLS: SOLID';
+      });
+
+      speedBtn.addEventListener('click', function () {
+        speedIndex = (speedIndex + 1) % SPEEDS.length;
+        speedBtn.textContent = 'SPEED: ' + SPEEDS[speedIndex].label;
+      });
+
+      soundBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+        if (soundEnabled) {
+          ensureAudio();
+          playTone(660, 0.04, 'square', 0);
+          if (status === 'PLAYING') startBgm();
+        } else {
+          stopBgm();
+        }
+      });
+
+      themeBtn.addEventListener('click', function () {
+        holidayTheme = !holidayTheme;
+        themeBtn.textContent = holidayTheme ? 'THEME: XMAS' : 'THEME: RETRO';
+        if (status === 'IDLE') {
+          overlayTitle.textContent = holidayTheme ? 'SNAKE II • XMAS' : 'SNAKE II';
+          overlaySub.innerHTML = holidayTheme
+            ? 'HAPPY HOLIDAYS &amp; 2027!<br>ARROWS, SWIPE, OR D-PAD'
+            : 'USE ARROWS, SWIPE, OR D-PAD';
+        }
+        if (status === 'PLAYING' && soundEnabled) {
+          bgmStep = 0;
+          startBgm();
+        }
+        draw();
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', function () {
+        initGameState();
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
