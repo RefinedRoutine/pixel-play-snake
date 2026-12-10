@@ -1,4 +1,4 @@
-name: Build Pixel Play APK
+name: Build Classic Snake APK
 
 on:
   workflow_dispatch:
@@ -16,16 +16,17 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.11.1'
       - name: Build Debug APK
         run: |
-          if [ -f nokia-snake-android.zip ]; then
-            unzip -o nokia-snake-android.zip
+          if [ -f "nokia-snake-android (1).zip" ]; then
+            unzip -o "nokia-snake-android (1).zip"
             cd nokia-snake-android
           fi
           gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: pixel-play-apk
+          name: classic-snake-debug-apk
           path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          
