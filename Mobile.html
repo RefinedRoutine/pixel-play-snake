@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classic Snake: Retro Arcade — Play on Mobile</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%, #020617 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(155, 188, 15, 0.16);
+      color: #bef264;
+      border: 1px solid rgba(155, 188, 15, 0.4);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .lcd-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: #9bbc0f;
+      border: 3px solid #0f380f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(155, 188, 15, 0.25);
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 10px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: #16a34a;
+      color: #ffffff;
+      border: 1px solid #22c55e;
+      box-shadow: 0 8px 18px rgba(22, 163, 74, 0.3);
+    }
+    .btn-store {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .btn-disabled {
+      opacity: 0.62;
+      pointer-events: none;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+    }
+    .pill-soon {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .section-label {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin: 18px 0 10px;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 18px;
+      text-align: left;
+    }
+    .feat {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .feat strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #334155;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    footer a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="lcd-icon" aria-hidden="true">
+      <svg width="48" height="48" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <rect x="3" y="15" width="4" height="4" fill="#0f380f"/>
+        <rect x="7" y="15" width="4" height="4" fill="#0f380f"/>
+        <rect x="11" y="15" width="4" height="4" fill="#0f380f"/>
+        <rect x="11" y="11" width="4" height="4" fill="#0f380f"/>
+        <rect x="11" y="7" width="4" height="4" fill="#0f380f"/>
+        <rect x="15" y="7" width="4" height="4" fill="#0f380f"/>
+        <rect x="17" y="8" width="1.2" height="1.2" fill="#9bbc0f"/>
+        <rect x="5" y="5" width="4" height="4" fill="#b91c1c"/>
+      </svg>
+    </div>
+    <div class="badge">By RefinedRoutine</div>
+    <h1>Classic Snake: Retro Arcade</h1>
+    <p class="sub">Authentic 90s Nokia-style Snake on your phone—3 themes, 3 mazes, holiday chiptune medley, and offline play.</p>
+
+    <a class="btn btn-primary" href="https://refinedroutine.github.io/pixel-play-snake/">
+      <span>Play Instant Web Version</span>
+      <span class="pill">LIVE</span>
+    </a>
+
+    <div class="section-label">Android App Stores</div>
+
+    <!-- When Indus Appstore is approved, change <div> to <a class="btn btn-store" href="YOUR_INDUS_URL"> and change COMING SOON to DOWNLOAD -->
+    <div class="btn btn-store btn-disabled" aria-disabled="true">
+      <span>Indus Appstore (PhonePe)</span>
+      <span class="pill pill-soon">COMING SOON</span>
+    </div>
+
+    <!-- When Uptodown is approved, change <div> to <a class="btn btn-store" href="YOUR_UPTODOWN_URL"> and change COMING SOON to DOWNLOAD -->
+    <div class="btn btn-store btn-disabled" aria-disabled="true">
+      <span>Uptodown App Store</span>
+      <span class="pill pill-soon">COMING SOON</span>
+    </div>
+
+    <!-- When Google Play is live, change <div> to <a class="btn btn-store" href="YOUR_PLAY_URL"> and change COMING SOON to DOWNLOAD -->
+    <div class="btn btn-store btn-disabled" aria-disabled="true">
+      <span>Google Play Store</span>
+      <span class="pill pill-soon">COMING SOON</span>
+    </div>
+
+    <div class="features">
+      <div class="feat"><strong>3 Retro Themes</strong>Xmas, Nokia LCD &amp; Neon</div>
+      <div class="feat"><strong>3 Maze Modes</strong>Open, Box &amp; Tunnel</div>
+      <div class="feat"><strong>Tuned Controls</strong>D-Pad, Swipe &amp; Haptics</div>
+      <div class="feat"><strong>Lightweight</strong>Fast &amp; Offline-Ready</div>
+    </div>
+
+    <footer>
+      <a href="https://refinedroutine.github.io/pixel-play-snake/privacy.html">Privacy Policy</a>
+      &nbsp;&bull;&nbsp;
+      <a href="mailto:hello.therefinedroutine@gmail.com">Support</a>
+    </footer>
+  </main>
+</body>
+</html>
